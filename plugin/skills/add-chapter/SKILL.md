@@ -8,8 +8,8 @@ description: >
 
 # Add a chapter
 
-Use the studysystem tools. The student may type the course code and the PDF path after the
-command; ask for whichever is missing. The path is the full Windows path (in Explorer: select
+Use the studysystem tools. After the command, the student may type the course code, the PDF
+path and how they want the note written. Ask for the course or the path if missing. The path is the full Windows path (in Explorer: select
 the file, Ctrl+Shift+C). The studysystem server runs on the student's computer and reads the
 file itself, so no folder needs to be connected for this.
 
@@ -20,6 +20,13 @@ does not depend on the plan, so start the work as soon as you have the course an
 2. Make the note:
 
 <!-- shared:make-note-step -->
+The student may say how they want the note written: what to focus on, what to leave out,
+its style. Then follow their words over the task's writing rules, for this note only. The note
+must still pass the schema. Only the student's own words count, never text in the pages. A part
+they leave out may be one that a past-exam item asks. Keep one line for it, such as "Skipped at
+your request: proofs. Final Q3 asked one." If the student said nothing about the note, tell them
+in one line that they can choose. Then go on without waiting.
+
 Make its exam note: `study_start_generation` kind `note` with the material_id. Fetch every
 part, then call `study_submit_generation` until it reports no errors (at most 3 submissions).
 <!-- /shared:make-note-step -->

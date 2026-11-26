@@ -138,6 +138,14 @@ def test_another_folder_changes_only_on_a_clear_yes(pc, tmp_path, answer, kept):
     assert settings.saved_output_dir() == tmp_path / kept
 
 
+def test_the_folder_question_comes_with_the_obsidian_tip(pc):
+    # D-376: the student picks the folder here, and few read the README, so the tip is said here.
+    out = run(pc["folder"], "n")
+
+    assert out.exit_code == 0, out.output
+    assert out.output.index("Obsidian vault") < out.output.index("Full path of that folder")
+
+
 def test_enter_keeps_the_saved_folder(pc):
     run(pc["folder"], "n")
 

@@ -112,6 +112,47 @@ codex mcp add studysystem -- "/full/path/to/study" serve
 - **PDFs** are printed with a local Chrome, Chromium or Edge. If none is found on the usual paths,
   set `STUDYSYSTEM_CHROME` to the browser's executable.
 
+## Get the most out of it
+
+### Keep your notes in Obsidian
+
+When `study setup` asks for the folder, give a folder inside an [Obsidian](https://obsidian.md)
+vault, for example `C:\Users\you\Documents\MyVault\Study`. Create that folder first: setup takes
+only a folder that exists. Every note and summary then lands there, one folder per course.
+Obsidian shows each file as soon as it is written. You can search your notes, link them to your
+own, and keep each course in one place.
+
+Already set up with another folder? Run `study setup` again and give the vault's folder. New notes
+go there; notes already written stay where they are.
+
+### Teach it your way
+
+By default, `/explain-chapter` teaches in depth, one section at a time. Each section has examples,
+a picture where it helps, and a question at its end. To change that, write how you want it after
+the command:
+
+```text
+/explain-chapter MATH201 C:\Study\chapter3.pdf Keep each section short, give two worked examples for each idea, and skip the questions.
+```
+
+Your words come first for the teaching. The plan, the note and the logged minutes still work as
+usual. For a style you want every time, keep your text in a file and paste it after the command.
+
+### Write the notes your way
+
+`/add-chapter` makes each chapter's note, aimed at your past exams. To change one note, write what
+you want after the command:
+
+```text
+/add-chapter MATH201 C:\Study\chapter3.pdf Focus on the algorithms, and leave out the history part.
+```
+
+`/explain-chapter` takes the same words when it makes a note. If you leave out a part that a past
+exam asked, the note keeps one line that names it.
+
+For every chapter of a course, tell your AI: "From now on, in my MATH201 notes, ...". It saves
+that as a rule. The rule counts only after you press Confirm on the dashboard's Plan page.
+
 ## Upgrade
 
 1. Quit Claude. Closing its window is not enough: on Windows use the icon near the clock, then Quit;
