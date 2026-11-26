@@ -63,7 +63,8 @@ def test_part_1_carries_the_rules_and_a_later_part_only_its_pages(
 
     assert set(first.payload) == {"task_id", "part", "parts", "content", "schema", "rules"}
     assert (first.payload["part"], first.payload["parts"]) == (1, 3)
-    assert set(second.payload) == {"task_id", "part", "parts", "content", "rules"}
+    # Part 2 holds the paper's one figure, so it also says so in its text (D-378).
+    assert set(second.payload) == {"task_id", "part", "parts", "content", "rules", "pictures"}
     assert second.payload["rules"] == {"topics": []}  # its share of the long list: none
     assert [t["id"] for t in third.payload["rules"]["topics"]] == sorted(topics)
     assert [p["page"] for p in second.payload["content"]] == [2]  # page numbers stay the PDF's
@@ -76,6 +77,21 @@ def test_a_picture_is_numbered_within_its_part(service_engine, user_id, figured)
 
     assert second.payload["content"][0]["image"] == 1
     assert len(second.pictures) == 1
+
+
+def test_a_part_with_pictures_says_how_many_in_its_own_text(service_engine, user_id, figured):  # noqa: F811
+    # D-378: in Codex a script dropped every picture block, but the JSON text always arrives.
+    first = part(service_engine, user_id, figured, 1)
+    second = part(service_engine, user_id, figured, 2)
+
+    assert "pictures" not in first.payload  # no picture, no line
+    line = second.payload["pictures"]
+    assert line.startswith("1 picture follows this JSON")
+    assert "fetch this part again" in line and "image(c)" in line
+    # The line is part of what went out, so bytes_sent counts it.
+    assert measure(second.payload, second.pictures) > measure(
+        second.payload | {"pictures": ""}, second.pictures
+    )
 
 
 # --- the order the row keeps -------------------------------------------------------------------

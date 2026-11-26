@@ -622,8 +622,22 @@ def measure(payload: dict, pictures: list[Picture]) -> int:
 
 # --- parts (D-145) ---------------------------------------------------------------------------
 
-# Room in part 1's text for the "part" and "parts" fields the split's head does not see.
-PART_FIELDS = len(', "part": 999, "parts": 999')
+
+def picture_line(count: int) -> str:
+    """The `pictures` field of a part with pictures (D-378): in Codex a script kept the JSON text
+    and dropped every picture block, so the text itself says the pictures exist and how to get
+    them."""
+    follow = "1 picture follows" if count == 1 else f"{count} pictures follow"
+    return (
+        f"{follow} this JSON, as image blocks. If you did not get them as pictures, fetch this "
+        "part again and pass each image block to your host's image helper - in Codex's exec: "
+        "image(c)."
+    )
+
+
+# Room in part 1's text for the fields the split's head does not see: "part", "parts", and the
+# `pictures` line. A later part's line is not counted: 205 characters against D-145's halved budget.
+PART_FIELDS = len(', "part": 999, "parts": 999') + len(f', "pictures": "{picture_line(999)}"')
 
 
 @dataclass(frozen=True)
@@ -661,6 +675,8 @@ class Layout:
             outer, inner = self.extras_at
             entries = [whole[outer][inner][j] for j in chosen.extras]
             payload[outer] = (dict(whole[outer]) if part == 1 else {}) | {inner: entries}
+        if pictures:
+            payload["pictures"] = picture_line(len(pictures))
         return Task(payload=payload, pictures=pictures)
 
 
