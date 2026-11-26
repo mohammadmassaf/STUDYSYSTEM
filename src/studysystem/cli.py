@@ -112,6 +112,9 @@ def _ask_output_folder() -> None:
     saved = settings.saved_output_dir()
     variable = settings.variable_output_dir()
     click.echo("The study system writes your notes and summaries in one folder, for all courses.")
+    click.echo(  # D-376: few students read the README, and the folder is picked here
+        "Tip: pick a folder inside an Obsidian vault, and you can read every note in Obsidian."
+    )
     suggested = saved or variable
     while True:
         answer = click.prompt(
