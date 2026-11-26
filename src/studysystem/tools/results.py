@@ -23,6 +23,19 @@ from sqlalchemy.exc import OperationalError
 from studysystem.errors import StudyError, busy
 from studysystem.services.generation import Task
 
+# D-378: in Codex the model calls tools from a JavaScript script, and what the script prints is cut
+# at 10,000 tokens. Printed whole, a part's pictures became 128,566 tokens of text, and none
+# reached the model. Its `image()` helper passes a picture block on as a picture.
+SCRIPT_HOST_PICTURES = (
+    " In a host whose tools run from a script, such as Codex's exec, fetch each part with "
+    "exactly this script, changing only the arguments. Line 1, alone on its line: "
+    '`// @exec: {"max_output_tokens": 25000}`. Line 2: `const r = await '
+    "tools.mcp__studysystem__<this tool's name>({...});`. Line 3: `for (const c of r.content) "
+    '{ if (c.type === "text") text(c.text); if (c.type === "image") image(c); }`. The image(c) '
+    "call is what makes the pictures reach you. Never print the whole reply: its pictures turn "
+    "into text, and the host cuts it."
+)
+
 
 def _result(body: dict, *, is_error: bool) -> CallToolResult:
     return CallToolResult(

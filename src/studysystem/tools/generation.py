@@ -10,7 +10,7 @@ from sqlalchemy import Engine
 
 from studysystem.services import generation, rescope
 from studysystem.services.users import current_user
-from studysystem.tools.results import run, run_task
+from studysystem.tools.results import SCRIPT_HOST_PICTURES, run, run_task
 
 
 def register(mcp: MCPServer, engine: Engine) -> None:
@@ -53,6 +53,7 @@ def register(mcp: MCPServer, engine: Engine) -> None:
             "hold - pass no id; the rules list the course codes you may use and what to ask "
             "the student. Other kinds are not available yet. Calling again while a "
             "task is still open returns the same task, so a lost payload can be fetched again."
+            + SCRIPT_HOST_PICTURES
         ),
     )
     def study_start_generation(

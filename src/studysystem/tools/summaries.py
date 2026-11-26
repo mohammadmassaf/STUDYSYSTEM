@@ -7,7 +7,7 @@ from sqlalchemy import Engine
 
 from studysystem.services import summaries
 from studysystem.services.users import current_user
-from studysystem.tools.results import run, run_task
+from studysystem.tools.results import SCRIPT_HOST_PICTURES, run, run_task
 
 
 def register(mcp: MCPServer, engine: Engine) -> None:
@@ -27,7 +27,7 @@ def register(mcp: MCPServer, engine: Engine) -> None:
             "Use it when "
             "the student asks for a summary of a chapter; it is not the exam note (that is "
             "study_start_generation kind 'note'). Writes nothing, so it can be called again. "
-            "material_id is the id study_add_material returned."
+            "material_id is the id study_add_material returned." + SCRIPT_HOST_PICTURES
         ),
     )
     def study_get_summary_task(material_id: str, part: str | float = 1) -> CallToolResult:
