@@ -14,6 +14,8 @@ command. The README's "Upgrade" section has the whole upgrade as one line.
 - `/add-chapter` and `/explain-chapter` write a chapter's note the way you ask: what to focus on,
   what to leave out. A part a past exam asked keeps one line. When you ask for nothing, they say
   that you can.
+- On Windows, a dashboard that Claude opened no longer stops when Claude ends its study server.
+  Before, it stopped with that server, and you had to open the dashboard again.
 
 ## 1.0.0
 

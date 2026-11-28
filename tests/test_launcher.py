@@ -233,6 +233,81 @@ def test_nothing_answers_on_a_free_port():
     assert launcher.answering(1) is False  # port 1: nothing listens there
 
 
+# --- a start that outlives the host's server (D-379) ---------------------------------------------
+
+
+def test_on_windows_the_server_starts_the_dashboard_through_the_helper(monkeypatch):
+    monkeypatch.setattr(launcher.sys, "platform", "win32")
+    monkeypatch.setattr(subprocess, "DETACHED_PROCESS", 0x8, raising=False)
+    monkeypatch.setattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x200, raising=False)
+    runs = []
+    monkeypatch.setattr(launcher.subprocess, "run", lambda args, **kw: runs.append((args, kw)))
+    monkeypatch.setattr(
+        launcher.subprocess, "Popen", lambda *a, **kw: pytest.fail("no direct start")
+    )
+
+    launcher._spawn(9000)
+
+    [(args, kw)] = runs
+    log = launcher.data_dir() / "dashboard.log"
+    assert args == [
+        launcher._pythonw(),
+        "-I",
+        "-c",
+        launcher.HAND_OFF,
+        str(log),
+        *launcher.command(9000),
+    ]
+    assert kw["creationflags"] == 0x8 | 0x200 and kw["cwd"] == log.parent
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the helper is Windows only")
+def test_a_handed_off_process_lives_on_when_its_server_is_ended_with_its_children(tmp_path):
+    """Ending a process "with its children" follows each process's parent, as a host does with
+    its server. Measured before D-379: a dashboard the server started itself died with it."""
+    pid_file = tmp_path / "child.pid"
+    child = [
+        sys.executable,
+        "-c",
+        f"import os, time; open({str(pid_file)!r}, 'w').write(str(os.getpid())); time.sleep(60)",
+    ]
+    server = subprocess.Popen(
+        [
+            sys.executable,
+            "-c",
+            "import time; from pathlib import Path; from studysystem.services import launcher; "
+            f"launcher.hand_off({child!r}, Path({str(tmp_path / 'x.log')!r})); time.sleep(60)",
+        ]
+    )
+    try:
+        assert launcher._wait_until(lambda: pid_file.exists() and pid_file.read_text() != "")
+        pid = int(pid_file.read_text())
+        subprocess.run(["taskkill", "/PID", str(server.pid), "/T", "/F"], capture_output=True)
+        server.wait(timeout=10)
+
+        assert launcher._runs(pid) is True
+    finally:
+        if pid_file.exists() and pid_file.read_text():
+            subprocess.run(
+                ["taskkill", "/PID", pid_file.read_text(), "/T", "/F"], capture_output=True
+            )
+
+
+def test_a_helper_that_hangs_is_no_crash(monkeypatch):
+    """`_start` then waits for an answer and gives dashboard_not_started, which names the log
+    (test_a_dashboard_that_never_answers_is_refused_with_the_log)."""
+
+    def hang(args, **kw):
+        raise subprocess.TimeoutExpired(args, launcher.WAIT_SECONDS)
+
+    monkeypatch.setattr(launcher.sys, "platform", "win32")
+    monkeypatch.setattr(subprocess, "DETACHED_PROCESS", 0x8, raising=False)
+    monkeypatch.setattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x200, raising=False)
+    monkeypatch.setattr(launcher.subprocess, "run", hang)
+
+    assert launcher._spawn(9000) is None
+
+
 # --- the macOS start: a LaunchAgent (D-331) ------------------------------------------------------
 
 
