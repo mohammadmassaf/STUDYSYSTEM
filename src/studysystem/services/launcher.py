@@ -173,18 +173,53 @@ def command(port: int = PORT) -> list[str]:
     return [_pythonw(), "-P", "-m", "studysystem.cli", "dashboard", "--port", str(port)]
 
 
+# D-379: on Windows a host ends its server together with every process under it, found through
+# each process's parent - measured: a dashboard the server started itself died with it. So the
+# server starts this helper, which starts the dashboard and ends at once. The dashboard's parent is
+# then gone, and nothing leads from the server to it.
+HAND_OFF = (
+    "import subprocess, sys; log = open(sys.argv[1], 'ab'); "
+    "subprocess.Popen(sys.argv[2:], stdin=subprocess.DEVNULL, stdout=log, stderr=log, "
+    "creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP)"
+)
+
+
+def hand_off(run: list[str], log: Path) -> None:
+    """Start `run` on Windows through the helper, with `run`'s own interpreter, and wait for the
+    helper to end. `-I`: the helper takes nothing from the folder or the environment. A helper
+    that fails writes its error to the same log. A helper that hangs is ended at WAIT_SECONDS, and
+    the caller's wait for an answer then gives the structured refusal that names the log."""
+    with log.open("ab") as out:
+        try:
+            subprocess.run(
+                [run[0], "-I", "-c", HAND_OFF, str(log), *run],
+                stdin=subprocess.DEVNULL,
+                stdout=out,
+                stderr=out,
+                cwd=log.parent,
+                creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP,
+                timeout=WAIT_SECONDS,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            pass  # `run` has already ended the helper
+
+
 def _spawn(port: int) -> None:
     """Start the dashboard detached from this process: it must outlive the host's server, and it
     must not hold the host's stdio, which carries the MCP messages. Its output goes to a log."""
-    log = (data_dir() / "dashboard.log").open("ab")
-    flags = {}
+    log = data_dir() / "dashboard.log"
     if sys.platform == "win32":
-        flags["creationflags"] = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-    else:
-        flags["start_new_session"] = True
-    with log:
+        hand_off(command(port), log)
+        return
+    with log.open("ab") as out:
         subprocess.Popen(
-            command(port), stdin=subprocess.DEVNULL, stdout=log, stderr=log, cwd=data_dir(), **flags
+            command(port),
+            stdin=subprocess.DEVNULL,
+            stdout=out,
+            stderr=out,
+            cwd=data_dir(),
+            start_new_session=True,
         )
 
 
