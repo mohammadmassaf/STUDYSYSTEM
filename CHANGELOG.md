@@ -4,7 +4,7 @@ A version that adds a migration (a change to the database's tables) begins with 
 **Run `study migrate`.** Until you run it, every tool and the dashboard refuse and name that
 command. The README's "Upgrade" section has the whole upgrade as one line.
 
-## 1.0.1 (not released yet)
+## 1.0.1
 
 - The README has a new section, "Get the most out of it": keep your notes in an Obsidian vault, and
   tell `/explain-chapter` how to teach.
@@ -13,9 +13,14 @@ command. The README's "Upgrade" section has the whole upgrade as one line.
 - `study setup`'s folder question suggests a folder inside an Obsidian vault.
 - `/add-chapter` and `/explain-chapter` write a chapter's note the way you ask: what to focus on,
   what to leave out. A part a past exam asked keeps one line. When you ask for nothing, they say
-  that you can.
+  that you can. "Check for updates" brings this too.
 - On Windows, a dashboard that Claude opened no longer stops when Claude ends its study server.
   Before, it stopped with that server, and you had to open the dashboard again.
+- In Codex, the tools now tell the AI how to receive a chapter's pictures. Before, Codex dropped
+  them, and the note was made from the text alone.
+- When another dashboard already runs on this computer, the message now says first what to do if that
+  dashboard is yours.
+- The README says that Cowork needs a paid Claude plan.
 
 ## 1.0.0
 
