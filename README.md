@@ -10,7 +10,9 @@ which keeps what passes the schema.
 
 ## Install
 
-You need Windows or macOS, and [Claude Desktop](https://claude.com/download) (Cowork is part of it).
+You need Windows or macOS, and [Claude Desktop](https://claude.com/download). The steps below use
+Cowork, which is part of Claude Desktop and needs a
+[paid Claude plan](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork).
 You do not need this repo, and you do not need Python: uv brings its own.
 
 On Windows, Cowork also needs Windows' Virtual Machine Platform, and a Claude that was installed with
@@ -51,8 +53,9 @@ administrator rights ([Claude's requirements](https://support.claude.com/en/arti
 
    It asks for the full path of that folder, tells you how to quit Claude, connects Claude, and asks
    whether the dashboard starts every time you sign in.
-5. **Check it.** Start Claude, open a new Cowork task, and write: *Call study_ping.* The answer is
-   the current time.
+5. **Check it.** Start Claude and open a new Cowork task. Newer versions of Claude have no "Cowork"
+   choice at the message box: there, start a new chat. Write: *Call study_ping.* The answer is the
+   current time.
 
 Run `study setup` before you paste an entry into any host by hand. Setup makes the data folder; on
 Windows, a server that Claude starts first makes one that only Claude sees.

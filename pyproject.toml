@@ -1,6 +1,6 @@
 [project]
 name = "studysystem"
-version = "1.0.0"
+version = "1.0.1"
 description = "An MCP server that plans and tracks a student's semester: courses, past exams, topics, a ranked study plan, logged hours."
 readme = "README.md"
 license = "MIT"
