@@ -200,6 +200,22 @@ answer: turn them on only if you want to judge the generator.
 - `study downgrade <revision|base>` - undo migrations (development only; it drops tables and columns,
   so it snapshots first).
 
+## Design decisions
+
+- **The server checks the shape of generated items, not their truth.** My earlier project, Grounded
+  Forge, struck every claim its source didn't support. Here the problem I had was practice material
+  outside the syllabus, so tasks are limited to the course, chapter or topics you choose. Valid items
+  are saved and invalid ones come back as errors. A wrong fact can still pass.
+- **Input is checked before the database is locked.** Each write is one transaction, opened after
+  the checks on the input, so a large submission doesn't hold the lock while it is being checked.
+- **A lost task can be fetched again.** If the host closes in the middle of a transcription,
+  starting it again returns the same open task instead of a second one.
+- **Two measurements, kept apart.** The plan is judged each week by how much study time followed it
+  and how much of the exam was covered. Target grades against real grades is a separate comparison,
+  because better grades alone wouldn't prove the plan helped.
+- **A simple ranking formula.** Topics are ranked by exam weight, weakness and how close the exam
+  is, divided by the hours needed. I kept it simple until there is enough real data to tune it.
+
 ## Development
 
 Work on the code from a clone:
