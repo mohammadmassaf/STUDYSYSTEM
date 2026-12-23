@@ -613,6 +613,7 @@ def test_a_proxy_is_never_asked_for_this_computer(monkeypatch):
 @pytest.mark.parametrize(
     ("whose", "code", "fix"),
     [
+        ("another", "dashboard_of_another", "if it is yours, run `study stop`"),
         ("another", "dashboard_of_another", "switch user"),
         ("unlocked", "dashboard_unlocked", "sign out"),
         ("silent", "dashboard_busy", "wait"),
