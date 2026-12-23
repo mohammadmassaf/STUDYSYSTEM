@@ -94,8 +94,9 @@ _NOT_OURS = {
     "another": (
         "dashboard_of_another",
         "is the dashboard of another person, or of another data folder, on this computer",
-        'sign that person out of the computer ("switch user" keeps it running), or run '
-        "`study stop` where it was started; then try again",
+        "if it is yours, run `study stop` in a terminal that uses its data folder "
+        "(STUDYSYSTEM_DATA_DIR; unset for the default folder). If it is another person's, sign "
+        'that person out of the computer ("switch user" keeps it running). Then try again',
     ),
     "unlocked": (
         "dashboard_unlocked",
